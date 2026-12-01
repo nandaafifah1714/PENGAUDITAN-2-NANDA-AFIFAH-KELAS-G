@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكتاب الحي: Audit Siklus Penjualan PT Mitra Distribusi Utama (Arens Ch. 14)</title>
+    <style>
+        :root {
+            --bg-table: #1e1b18;
+            --paper-bg: #fdfbf7;
+            --paper-grid: #f4ede2;
+            --text-color: #2b2b2b;
+            --text-muted: #666059;
+            --accent-red: #b91c1c;
+            --accent-blue: #1d4ed8;
+            --accent-gold: #d97706;
+            --accent-green: #15803d;
+            --border-line: #d1c7bd;
+            --sticky-yellow: #fef08a;
+            --shadow-3d: rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-table);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        /* Top Navigation Bar */
+        .top-bar {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2a2622;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .top-bar h1 {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .controls-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            background: #3e3832;
+            color: #fff;
+            border: 1px solid #574e46;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: var(--accent-gold);
+            color: #000;
+        }
+
+        /* 3D Book Layout Container */
+        .book-container {
+            width: 100%;
+            max-width: 1100px;
+            height: 680px;
+            perspective: 1500px;
+            position: relative;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            background: var(--paper-bg);
+            border-radius: 12px;
+            box-shadow: 0 20px 40px var(--shadow-3d), inset 0 0 100px rgba(0,0,0,0.05);
+            border: 2px solid var(--border-line);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+
+        .book-spine {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            background: linear-gradient(to right, #ccc, #fff, #ccc);
+            transform: translateX(-50%);
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        /* Pages System */
+        .chapter-view {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chapter-view.active {
+            display: flex;
+        }
+
+        .page {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+            background-image: radial-gradient(var(--border-line) 0.75px, transparent 0.75px);
+            background-size: 15px 15px;
+        }
+
+        .page-left {
+            border-left: 1px dashed var(--border-line);
+            text-align: right;
+        }
+
+        .page-right {
+            border-right: 1px dashed var(--border-line);
+            text-align: right;
+            background-color: #faf6f0;
+        }
+
+        .chapter-tag {
+            background: var(--text-color);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: var(--accent-red);
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--accent-red);
+            padding-bottom: 5px;
+        }
+
+        p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            color: var(--text-color);
+        }
+
+        /* Formulas & Code Blocks */
+        .formula-box {
+            background: #f1ece4;
+            border-right: 4px solid var(--accent-blue);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .sticky-note {
+            background: var(--sticky-yellow);
+            color: #451a03;
+            padding: 12px;
+            border-radius: 2px;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+            transform: rotate(-1.5deg);
+            margin: 15px 0;
+            font-size: 0.85rem;
+            border: 1px solid #fde047;
+        }
+
+        /* 3D Pop-Up Card Simulation */
+        .popup-card {
+            background: #fff;
+            border: 2px solid var(--border-line);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        .popup-card:hover {
+            transform: translateZ(10px) rotateX(2deg);
+        }
+
+        /* Predict then Reveal Flap */
+        .prediction-box {
+            background: #f8fafc;
+            border: 2px dashed var(--accent-blue);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .flap-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        .flap-content {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #e0f2fe;
+            border-radius: 6px;
+            border-right: 3px solid var(--accent-blue);
+            font-size: 0.85rem;
+        }
+
+        /* Controls & Inputs */
+        .slider-group {
+            margin: 15px 0;
+        }
+
+        .slider-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent-red);
+        }
+
+        /* Chapter Navigation Footer */
+        .book-footer {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .nav-btn {
+            background: var(--accent-gold);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .chapter-bookmarks {
+            display: flex;
+            gap: 8px;
+        }
+
+        .bookmark {
+            background: #3e3832;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .bookmark.active {
+            background: var(--accent-red);
+            font-weight: bold;
+        }
+
+        /* Teacher Mode Override */
+        body.teacher-mode .page-left {
+            display: none;
+        }
+
+        body.teacher-mode .page-right {
+            flex: 2;
+            background: #fff;
+        }
+
+        /* BDI Helper */
+        bdi {
+            font-family: monospace;
+            font-weight: bold;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Control Bar -->
+    <div class="top-bar">
+        <h1>📖 الكتاب الحي: Audit Siklus Penjualan PT MDU</h1>
+        <div class="controls-group">
+            <button class="btn-icon" onclick="toggleTeacherMode()">🎓 Teacher Mode (وضع المعلم)</button>
+            <button class="btn-icon" id="audio-toggle" onclick="toggleAudio()">🔊 Audio: ON</button>
+            <button class="btn-icon" onclick="toggleDarkMode()">🌙 Dark Paper</button>
+        </div>
+    </div>
+
+    <!-- 3D Book Container -->
+    <div class="book-container">
+        <div class="book" id="interactive-book">
+            <div class="book-spine"></div>
+
+            <!-- CHAPTER 1: Materialitas & Fenomena -->
+            <div class="chapter-view active" id="ch1">
+                <div class="page page-left">
+                    <span class="chapter-tag">BAB 1 dari 5</span>
+                    <h2>Fenomena Audit & Kerangka Materialitas (SA 320)</h2>
+                    <p>Siklus penjualan dan penagihan PT Mitra Distribusi Utama (MDU) mencakup pemrosesan pesanan pelanggan, pengiriman barang, penagihan, hingga penerimaan kas.</p>
+                    
+                    <div class="formula-box">
+                        Net Sales Unaudited: <bdi dir="ltr">IDR 12.850.000.000</bdi><br>
+                        Planning Materiality (PM 1%): <bdi dir="ltr">IDR 128.500.000</bdi><br>
+                        Tolerable Error (TE 60% PM): <bdi dir="ltr">IDR 77.100.000</bdi>
+                    </div>
+
+                    <div class="sticky-note">
+                        📌 <strong>Aturan Kunci Audit (Arens Ch. 8):</strong><br>
+                        Tolerable Error (TE) adalah batas maksimal toleransi kesalahan penyajian dalam suatu akun sebelum dinyatakan berisiko material.
+                    </div>
+                </div>
+
+                <div class="page page-right">
+                    <div class="popup-card">
+                        <h3>⚖️ Lab Interaktif 1: Timbangan Materialitas Audit</h3>
+                        <p>Simulasikan penyesuaian nilai Penjualan Bersih MDU untuk menghitung ambang batas materialitas secara otomatis:</p>
+                        
+                        <div class="slider-group">
+                            <label>Benchmark Penjualan Bersih: <span id="ch1-sales-val"><bdi dir="ltr">12,850,000,000</bdi></span> IDR</label>
+                            <input type="range" id="ch1-slider" min="10000000000" max="15000000000" step="250000000" value="12850000000" oninput="updateCh1()">
+                        </div>
+
+                        <div style="background:#e2e8f0; padding:10px; border-radius:6px; font-size:0.85rem;">
+                            PM (1,0%): <strong id="ch1-pm"><bdi dir="ltr">128,500,000</bdi></strong> IDR | 
+                            TE (60%): <strong id="ch1-te" style="color:var(--accent-red);"><bdi dir="ltr">77,100,000</bdi></strong> IDR
+                        </div>
+                    </div>
+
+                    <div class="prediction-box">
+                        <strong>💡 Predict then Reveal (توقع ثم اكشف):</strong>
+                        <p>Apakah kesalahan pencatatan di bawah PM (<bdi dir="ltr">IDR 128,5M</bdi>) dapat langsung diabaikan oleh auditor?</p>
+                        <button class="flap-btn" onclick="toggleFlap('flap1')">Buka Penjelasan 📂</button>
+                        <div class="flap-content" id="flap1">
+                            <strong>Salah!</strong> Kesalahan di atas TE (<bdi dir="ltr">IDR 77,1M</bdi>) sudah mewajibkan perluasan sampel. Hanya kesalahan di bawah Summary Threshold / SUM (<bdi dir="ltr">IDR 3.855.000</bdi>) yang boleh diabaikan sebagai <em>trivial misstatement</em>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 2: Direction of Testing -->
+            <div class="chapter-view" id="ch2">
+                <div class="page page-left">
+                    <span class="chapter-tag">BAB 2 dari 5</span>
+                    <h2>Metodologi TOC, STOT & Arah Pengujian</h2>
+                    <p>Auditor melakukan <strong>Vouching</strong> untuk menguji asersi <em>Occurrence</em> (mencari penjualan fiktif) dan <strong>Tracing</strong> untuk menguji asersi <em>Completeness</em> (mencari penjualan terlewat).</p>
+                    
+                    <div class="formula-box">
+                        Vouching: Jurnal Penjualan ➔ Surat Jalan (BL)<br>
+                        Tracing: Surat Jalan (BL) ➔ Jurnal Penjualan
+                    </div>
+
+                    <div class="sticky-note">
+                        ⚠️ <strong>Perhatian Arah Pengujian (Arens Ch. 14):</strong><br>
+                        Pengujian dari jurnal ke dokumen sumber membuktikan keterjadian. Pengujian dari dokumen sumber ke jurnal membuktikan kelengkapan.
+                    </div>
+                </div>
+
+                <div class="page page-right">
+                    <div class="popup-card">
+                        <h3>🔍 Lab Interaktif 2: Simulator Arah Pengujian (Audit Trail)</h3>
+                        <p>Pilih mode pengujian audit untuk melihat alur verifikasi dokumen MDU:</p>
+                        
+                        <div style="display:flex; gap:10px; margin:15px 0;">
+                            <button class="btn-icon" style="background:var(--accent-blue);" onclick="runAuditTrail('vouching')">Mode Vouching (Occurrence)</button>
+                            <button class="btn-icon" style="background:var(--accent-green);" onclick="runAuditTrail('tracing')">Mode Tracing (Completeness)</button>
+                        </div>
+
+                        <div id="trail-display" style="background:#0f172a; color:#38bdf8; padding:15px; border-radius:6px; font-family:monospace; font-size:0.85rem; min-height:80px;">
+                            Pilih tombol mode di atas untuk menjalankan audit trail...
+                        </div>
+                    </div>
+
+                    <div class="prediction-box">
+                        <strong>💡 Predict then Reveal (Mitos Mahasiswa):</strong>
+                        <p>Apakah Vouching dan Tracing adalah prosedur yang sama dan bisa saling menggantikan?</p>
+                        <button class="flap-btn" onclick="toggleFlap('flap2')">Buka Penjelasan 📂</button>
+                        <div class="flap-content" id="flap2">
+                            <strong>Tidak Sama!</strong> Vouching bergerak mundur dari jurnal untuk mendeteksi <em>overstatement</em> (penjualan fiktif). Tracing bergerak maju dari bukti pengiriman fisik untuk mendeteksi <em>understatement</em> (penjualan belum dicatat).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 3: Anomali A & B -->
+            <div class="chapter-view" id="ch3">
+                <div class="page page-left">
+                    <span class="chapter-tag">BAB 3 dari 5</span>
+                    <h2>Bedah Anomali A (Fiktif) & Anomali B (Cutoff)</h2>
+                    <p>Pengujian substantif MDU menemukan 2 kesalahan material pada pengakuan penjualan kotor:</p>
+                    
+                    <div class="formula-box">
+                        Anomali A: Sales Fiktif tanpa BL = <bdi dir="ltr">IDR 830.000.000</bdi><br>
+                        Anomali B: Sales Cutoff Error 2023 = <bdi dir="ltr">IDR 145.000.000</bdi>
+                    </div>
+
+                    <p>Faktur INV-23/1203 dan INV-23/1204 dicatat tanpa Surat Jalan terotorisasi. Sedangkan pengiriman 28-30 Des 2023 baru dicatat 4 Jan 2024.</p>
+                </div>
+
+                <div class="page page-right">
+                    <div class="popup-card">
+                        <h3>📑 Lab Interaktif 3: Inspector Faktur & Cutoff Date</h3>
+                        <p>Pilih transaksi untuk memverifikasi ketersediaan Surat Jalan (Bill of Lading):</p>
+                        
+                        <select id="ch3-select" onchange="inspectInvoice()" style="width:100%; padding:8px; margin:10px 0; border-radius:4px;">
+                            <option value="1201">INV-23/1201 - PT Ritel Nusantara (Rp 450M)</option>
+                            <option value="1203">INV-23/1203 - PT Sentosa Jaya (Rp 450M)</option>
+                            <option value="1204">INV-23/1204 - PT Mega Megah (Rp 380M)</option>
+                        </select>
+
+                        <div id="invoice-result" style="padding:12px; border-radius:6px; font-size:0.85rem; background:#fee2e2; color:#991b1b;">
+                            Pilih faktur untuk memindai bukti pengiriman...
+                        </div>
+                    </div>
+
+                    <div class="prediction-box">
+                        <strong>💡 Predict then Reveal:</strong>
+                        <p>Apakah penjualan tanpa Surat Jalan (BL) boleh diakui jika pesanan pembeli (Customer Order) sudah ditandatangani?</p>
+                        <button class="flap-btn" onclick="toggleFlap('flap3')">Buka Penjelasan 📂</button>
+                        <div class="flap-content" id="flap3">
+                            <strong>Tidak Boleh!</strong> Sesuai PSAK 72, pendapatan baru dapat diakui saat pengendalian barang berpindah ke pembeli yang dibuktikan dengan Surat Jalan / Bill of Lading terotorisasi.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 4: Anomali C & D -->
+            <div class="chapter-view" id="ch4">
+                <div class="page page-left">
+                    <span class="chapter-tag">BAB 4 dari 5</span>
+                    <h2>Bedah Anomali C (Retur) & Anomali D (Fraud Lapping)</h2>
+                    <p>Nota Kredit CM-23/08 (<bdi dir="ltr">IDR 185M</bdi>) diterbitkan tanpa Laporan Penerimaan Barang (LPB) Retur dari Gudang. Selain itu, kasir memegang akses input database A/R Sub-ledger.</p>
+
+                    <div class="sticky-note">
+                        🚨 <strong>Risiko Kecurangan Lapping (SA 240):</strong><br>
+                        Perangkapan tugas penerimaan kas dan pencatatan piutang memungkinkan kasir menutupi pencurian kas dengan mengkredit akun pelanggan lain secara bergantian.
+                    </div>
+                </div>
+
+                <div class="page page-right">
+                    <div class="popup-card">
+                        <h3>📊 Lab Interaktif 4: Aged Trial Balance & Lapping Isolator</h3>
+                        <p>Filter saldo piutang berdasarkan kategori umur piutang:</p>
+                        
+                        <div style="display:flex; gap:5px; margin-bottom:10px;">
+                            <button class="btn-icon" onclick="filterAging('all')">Semua Saldo</button>
+                            <button class="btn-icon" style="background:var(--accent-red);" onclick="filterAging('macet')">>90 Hari (Macet)</button>
+                        </div>
+
+                        <div id="subledger-box" style="background:#fff; border:1px solid var(--border-line); padding:10px; border-radius:6px; font-size:0.8rem; max-height:120px; overflow-y:auto;">
+                            - PT Ritel Nusantara: Rp 450M (Lancar)<br>
+                            - CV Grosir Mandiri: Rp 380M (Lancar)<br>
+                            - Toko Bintang Utama: Rp 250M (>90 Hari - TERINDIKASI LAPPING)
+                        </div>
+                    </div>
+
+                    <div class="prediction-box">
+                        <strong>💡 Predict then Reveal:</strong>
+                        <p>Bagaimana prosedur audit utama untuk membongkar praktik kecurangan Lapping?</p>
+                        <button class="flap-btn" onclick="toggleFlap('flap4')">Buka Penjelasan 📂</button>
+                        <div class="flap-content" id="flap4">
+                            Auditor wajib melakukan pengiriman konfirmasi positif piutang secara langsung ke pelanggan, serta mencocokkan rincian slip setoran bank (deposit slips) dengan tanggal pelunasan piutang harian.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 5: Proposed AJE & Challenge Quiz -->
+            <div class="chapter-view" id="ch5">
+                <div class="page page-left">
+                    <span class="chapter-tag">BAB 5 dari 5</span>
+                    <h2>Proposed AJE & Rekalibrasi Lapkeu Final</h2>
+                    <p>KAP merekomendasikan 3 Proposed Adjusting Journal Entries (AJE) seimbang sebesar <bdi dir="ltr">IDR 1.160.000.000</bdi> untuk memulihkan keandalan Laporan Keuangan MDU.</p>
+                    
+                    <div class="formula-box">
+                        AJE 1: Dr. Sales / Cr. A/R (Rp 830M)<br>
+                        AJE 2: Dr. A/R / Cr. Sales (Rp 145M)<br>
+                        AJE 3: Dr. A/R / Cr. Sales Return (Rp 185M)<br>
+                        Net Adjustments: -Rp 500M
+                    </div>
+
+                    <p><strong>Rekomendasi Opini KAP:</strong> QUALIFIED (WTP Catatan) kondisional jika manajemen MDU membukukan seluruh AJE tersebut.</p>
+                </div>
+
+                <div class="page page-right">
+                    <div class="popup-card">
+                        <h3>🏆 Challenge Mode: Mini-Game Evaluasi Audit MDU</h3>
+                        <div id="quiz-box">
+                            <p id="quiz-question"><strong>Pertanyaan 1/2:</strong> Berapakah total nilai Proposed AJE seimbang yang direkomendasikan KAP untuk MDU?</p>
+                            <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                                <button class="btn-icon" style="text-align:right;" onclick="checkAnswer(false)">A) IDR 500.000.000</button>
+                                <button class="btn-icon" style="text-align:right;" onclick="checkAnswer(false)">B) IDR 830.000.000</button>
+                                <button class="btn-icon" style="text-align:right; background:var(--accent-green);" onclick="checkAnswer(true)">C) IDR 1.160.000.000 (Benar)</button>
+                            </div>
+                        </div>
+                        <div id="quiz-result" style="margin-top:10px; font-weight:bold; color:var(--accent-green); display:none;">
+                            🎉 Selamat! Anda telah menyelesaikan seluruh modul Live Book Audit MDU dengan nilai sempurna!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Book Navigation Footer -->
+    <div class="book-footer">
+        <button class="nav-btn" id="prev-btn" onclick="changeChapter(-1)" disabled>◀ Bab Sebelumnya</button>
+        <div class="chapter-bookmarks">
+            <span class="bookmark active" onclick="goToChapter(1)">Bab 1</span>
+            <span class="bookmark" onclick="goToChapter(2)">Bab 2</span>
+            <span class="bookmark" onclick="goToChapter(3)">Bab 3</span>
+            <span class="bookmark" onclick="goToChapter(4)">Bab 4</span>
+            <span class="bookmark" onclick="goToChapter(5)">Bab 5</span>
+        </div>
+        <button class="nav-btn" id="next-btn" onclick="changeChapter(1)">Bab Selanjutnya ▶</button>
+    </div>
+
+    <script>
+        let currentChapter = 1;
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        // Web Audio API Paper Sound Synthesizer
+        function playPaperSound() {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const bufferSize = audioCtx.sampleRate * 0.1;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 800;
+                noise.connect(filter);
+                filter.connect(audioCtx.destination);
+                noise.start();
+            } catch (e) {
+                console.log('Audio error:', e);
+            }
+        }
+
+        function updateNavigation() {
+            document.querySelectorAll('.chapter-view').forEach((el, idx) => {
+                el.classList.toggle('active', idx + 1 === currentChapter);
+            });
+            document.querySelectorAll('.bookmark').forEach((el, idx) => {
+                el.classList.toggle('active', idx + 1 === currentChapter);
+            });
+
+            document.getElementById('prev-btn').disabled = (currentChapter === 1);
+            document.getElementById('next-btn').disabled = (currentChapter === 5);
+            playPaperSound();
+        }
+
+        function changeChapter(dir) {
+            currentChapter += dir;
+            if (currentChapter < 1) currentChapter = 1;
+            if (currentChapter > 5) currentChapter = 5;
+            updateNavigation();
+        }
+
+        function goToChapter(ch) {
+            currentChapter = ch;
+            updateNavigation();
+        }
+
+        function toggleTeacherMode() {
+            document.body.classList.toggle('teacher-mode');
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('audio-toggle').innerText = audioEnabled ? '🔊 Audio: ON' : 'Mute Audio';
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-theme');
+        }
+
+        function toggleFlap(flapId) {
+            const flap = document.getElementById(flapId);
+            flap.style.display = flap.style.display === 'block' ? 'none' : 'block';
+            playPaperSound();
+        }
+
+        // Chapter 1 Interactive Logic
+        function updateCh1() {
+            const val = parseInt(document.getElementById('ch1-slider').value);
+            document.getElementById('ch1-sales-val').innerHTML = `<bdi dir="ltr">${val.toLocaleString('id-ID')}</bdi>`;
+            const pm = val * 0.01;
+            const te = pm * 0.60;
+            document.getElementById('ch1-pm').innerHTML = `<bdi dir="ltr">${pm.toLocaleString('id-ID')}</bdi>`;
+            document.getElementById('ch1-te').innerHTML = `<bdi dir="ltr">${te.toLocaleString('id-ID')}</bdi>`;
+        }
+
+        // Chapter 2 Interactive Logic
+        function runAuditTrail(mode) {
+            const display = document.getElementById('trail-display');
+            if (mode === 'vouching') {
+                display.innerHTML = '🔍 [VOUCHING]: Jurnal Penjualan MDU (IDR 13.035M) ➔ Faktur INV-23/1203 ➔ <span style="color:#ef4444;">SURAT JALAN / BL TIDAK DITEMUKAN (Penjualan Fiktif IDR 450M Detected!)</span>';
+            } else {
+                display.innerHTML = '🔍 [TRACING]: Surat Jalan Tgl 28 Des 2023 ➔ Faktur Tgl 4 Jan 2024 ➔ <span style="color:#f59e0b;">JURNAL PENJUALAN 2023 TERLEWAT (Cutoff Error IDR 145M Detected!)</span>';
+            }
+            playPaperSound();
+        }
+
+        // Chapter 3 Interactive Logic
+        function inspectInvoice() {
+            const inv = document.getElementById('ch3-select').value;
+            const res = document.getElementById('invoice-result');
+            if (inv === '1201') {
+                res.style.background = '#dcfce7';
+                res.style.color = '#166534';
+                res.innerHTML = '✅ INV-23/1201: Surat Jalan (BL) No. BL-23/889 DITEMUKAN dan TEROTORISASI. Status Valid.';
+            } else if (inv === '1203') {
+                res.style.background = '#fee2e2';
+                res.style.color = '#991b1b';
+                res.innerHTML = '❌ INV-23/1203 (PT Sentosa Jaya): SURAT JALAN TIDAK DITEMUKAN! Dikategorikan Penjualan Fiktif (Rp 450M).';
+            } else {
+                res.style.background = '#fee2e2';
+                res.style.color = '#991b1b';
+                res.innerHTML = '❌ INV-23/1204 (PT Mega Megah): SURAT JALAN TIDAK DITEMUKAN! Dikategorikan Penjualan Fiktif (Rp 380M).';
+            }
+        }
+
+        // Chapter 4 Interactive Logic
+        function filterAging(type) {
+            const box = document.getElementById('subledger-box');
+            if (type === 'macet') {
+                box.innerHTML = '<span style="color:var(--accent-red); font-weight:bold;">- Toko Bintang Utama: Rp 250M (>90 Hari - TERINDIKASI FRAUD LAPPING)</span>';
+            } else {
+                box.innerHTML = '- PT Ritel Nusantara: Rp 450M (Lancar)<br>- CV Grosir Mandiri: Rp 380M (Lancar)<br>- Toko Bintang Utama: Rp 250M (>90 Hari - TERINDIKASI LAPPING)';
+            }
+        }
+
+        // Chapter 5 Quiz Logic
+        function checkAnswer(isCorrect) {
+            if (isCorrect) {
+                document.getElementById('quiz-box').style.display = 'none';
+                document.getElementById('quiz-result').style.display = 'block';
+            } else {
+                alert('Jawaban kurang tepat. Coba periksa kembali Schedule Proposed AJE pada Bab 5!');
+            }
+        }
+    </script>
+</body>
+</html>
